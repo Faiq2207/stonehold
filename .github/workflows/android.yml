@@ -24,5 +24,11 @@ jobs:
           VERSION_CODE: ${{ inputs.version_code }}
           VERSION_NAME: ${{ inputs.version_name }}
         run: chmod +x gradlew && ./gradlew bundleRelease assembleRelease
+      - name: Check signing key and Firebase config
+        run: |
+          python3 -c "import json;d=json.load(open('android/app/google-services.json'));print('Firebase project:',d['project_info']['project_id']);print('Packages:',[c['client_info']['android_client_info']['package_name'] for c in d['client']])"
+          APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          keytool -printcert -jarfile "$APK" | grep -E "Owner|SHA1|SHA256"
+          keytool -printcert -jarfile "$APK" | grep -q "44:73:09:62:90:FD:EE:9F:C0:87:35:9A:5F:57:5A:32:F3:39:67:90" && echo "OK: signed with the Stonehold upload key"
       - uses: actions/upload-artifact@v7
         with: { name: stonehold-android, path: "android/app/build/outputs/**/*release*" }
