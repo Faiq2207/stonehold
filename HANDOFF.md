@@ -9,6 +9,13 @@ Upload both zips next time and say **"continue from HANDOFF.md in Stonehold-King
 - Website host: GitHub Pages at **https://faiq2207.github.io/stonehold/**, with no domain needed.
 - Google Play rules: don't use "best" or "#1" in the title, icon or short description. Use "strategy", "PvP", "base building", "clan".
 
+## Progress 3 Dec 2026 (evening)
+- Steps 1–3 below are DONE: Firestore rules published; SHA-1 added and google-services.json downloaded; repo **github.com/Faiq2207/stonehold** created and pushed, Pages on (source: GitHub Actions), site live at https://faiq2207.github.io/stonehold/ (privacy, terms, delete-account all 200).
+- Site address changed from sadeeqkhan-lab.github.io to **faiq2207.github.io** everywhere; `faiq2207.github.io` added to Firebase authorized domains (old sadeeqkhan-lab entry can be removed).
+- Workflows updated to current action versions (checkout v7, pages v5/v6, setup-node v7, setup-java v6, upload-artifact v7).
+- Step 4: secret values are in `Downloads/stonehold-github-secrets.txt` on the PC — add the 3 secrets by hand, then delete that file and run "Build Android app".
+- A 7-day token `stonehold-claude-setup` (expires 10 Dec) exists for pushing; revoke it in GitHub → Settings → Developer settings when finished.
+
 ## Done
 **Firebase project `stonehold-kingdoms`** (account faiqahmad2207@gmail.com, free Spark plan):
 - Google sign-in turned on, public name "Stonehold Kingdoms", support email faiqahmad2207@gmail.com.
