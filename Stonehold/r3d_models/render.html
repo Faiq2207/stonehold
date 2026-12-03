@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script></head><body style="margin:0;background:transparent">
+<script type="module">
+import { render, TIER } from './lib.js';
+const q = new URLSearchParams(location.search), b = q.get('b'); TIER.v = +(q.get('t') || 1);
+const SRC = { hut: ['hut', 'buildHut', 2], acamp: ['acamp', 'buildCamp', 3], altar: ['v9', 'buildAltar', 2], mortar: ['v9', 'buildMortar', 2], lab: ['v9', 'buildLab', 2], spf: ['v9', 'buildSpf', 2],
+  bomb: ['v9', 'buildBomb', 1], spring: ['v9', 'buildSpring', 1], gems: ['v9', 'buildGems', 1], oak: ['v9', 'buildOak', 2], pine: ['v9', 'buildPine', 1], bush: ['v9', 'buildBush', 1], rock: ['v9', 'buildRock', 2], stone: ['v9', 'buildStone', 1] }[b];
+let fn, fp;
+if (SRC) { const mod = await import('./' + SRC[0] + '.js'); fn = mod[SRC[1]]; fp = SRC[2]; }
+else { const m10 = await import('./build10.js'); const [kind, n] = b.split('-');
+  if (kind == 'site') { fn = m10.site(+n); fp = +n; } else if (kind == 'scafb' || kind == 'scaff') { fn = m10.scaffold(+n, kind == 'scaff' ? 'f' : 'b'); fp = +n; } else if (kind == 'builder') { fn = g => { m10.builder(+n)(g); }; fp = 1; } }
+window.OUT = await render(fn, fp, b.startsWith('builder') ? 400 : 900);
+</script></body></html>

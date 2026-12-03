@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3a2618">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stonehold">
+<title>Stonehold Kingdoms – Free Base-Building Strategy &amp; PvP Game</title>
+<meta name="description" content="Build your kingdom, train an army of heroes and dragons, and raid real players in Stonehold Kingdoms, a free base-building strategy and PvP clan game you play right in your browser or on Android.">
+<meta name="keywords" content="strategy game, base building game, PvP game, clan game, browser strategy game, tower defense, war game, free online game, kingdom builder, Stonehold Kingdoms">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://faiq2207.github.io/stonehold/">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Stonehold Kingdoms">
+<meta property="og:title" content="Stonehold Kingdoms – Build, Train, Raid">
+<meta property="og:description" content="A free base-building strategy and PvP game. Build your village, join a clan and raid real players.">
+<meta property="og:url" content="https://faiq2207.github.io/stonehold/"><meta property="og:image" content="https://faiq2207.github.io/stonehold/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Stonehold Kingdoms – Build, Train, Raid"><meta name="twitter:image" content="https://faiq2207.github.io/stonehold/og.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoGame","name":"Stonehold Kingdoms","url":"https://faiq2207.github.io/stonehold/","image":"https://faiq2207.github.io/stonehold/og.jpg","description":"A free base-building strategy and PvP clan game: build your village, train troops and heroes, and raid real players.","genre":["Strategy","Base building","PvP","Tower defense"],"gamePlatform":["Web browser","Android"],"applicationCategory":"Game","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Faiq Ahmad"}}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, chunky, toy-like village strategy game
+IDEA: a carved walnut game box holding a painted isometric meadow
+PICTURE: the living isometric village, full width at the top
+COLOUR and TYPE: lush meadow, walnut frame, coin-gold accent; Lilita One + Nunito
+LAYOUT: resource bars, board, tabbed command tray, stacked in one column */
+:root{color-scheme:light dark;--bg:light-dark(#efe2c4,#1b140f);--ink:light-dark(#2a1c12,#f3e6cc);--panel:light-dark(#fbf3df,#2a2018);--line:light-dark(#d9c49b,#4b3a2b);--mute:light-dark(#6d5843,#b9a487);--gold:#f2b632}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:12px max(2vw,6px) 28px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:linear-gradient(#5b3b27,#3f2819);color:#f6e7c8;border-radius:16px 16px 0 0;padding:10px 14px;border:3px solid #2b1a10;border-bottom:0}
+h1{font:400 30px/1.05 'Lilita One',cursive;margin:0;letter-spacing:.5px;color:var(--gold);text-shadow:0 2px 0 #2b1a10,0 0 1px #2b1a10}
+.res{display:flex;flex-wrap:wrap;gap:8px 10px;margin-left:auto}
+.chip{display:flex;align-items:center;white-space:nowrap}
+.chip .ic{width:28px;height:28px;margin-right:-9px;position:relative;z-index:1;filter:drop-shadow(0 2px 0 #1a0f08)}
+.bar{position:relative;display:flex;align-items:center;width:100px;height:22px;background:#1a0f08;border:2px solid #120a05;border-radius:7px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18),inset 0 3px 0 rgba(255,255,255,.35);transition:width .3s}
+.bar b{position:relative;padding:0 6px 0 13px;font-size:14px;font-weight:800;color:#fff;text-shadow:0 1px 0 #000,0 0 2px #000}
+.bar.sm{width:auto;min-width:66px}
+.ic{width:20px;height:20px;flex:none;vertical-align:-4px}
+.board{position:relative;background:#2b1a10;border:3px solid #2b1a10;border-top:0;padding:5px;display:flex;justify-content:center}
+canvas{display:block;border-radius:8px;touch-action:none;cursor:grab}
+html{touch-action:manipulation;-webkit-tap-highlight-color:transparent}body{overscroll-behavior-y:contain}
+.h1k{font-size:.55em;color:#e8d8b8;margin-left:4px}
+.seo{max-width:900px;margin:28px auto 10px;padding:0 16px;color:var(--ink);line-height:1.55}.seo h2{font:400 28px/1.15 'Lilita One',cursive;margin:0 0 8px}.seo h3{font:400 20px 'Lilita One',cursive;margin:18px 0 4px}.seo ul{padding-left:20px}.seo .links a{color:var(--ink)}
+.native .seo,.native .foot{display:none}
+@media(max-width:600px){.tabs button{min-height:50px}.tile{min-height:96px}}
+.zm{position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:6px}
+.zm button{width:44px;height:44px;border-radius:12px;border:3px solid #2b1a10;background:linear-gradient(#fffdf6 0 50%,#efdfbd 50%);font:400 24px/1 'Lilita One',cursive;color:#2b1a10;box-shadow:0 3px 0 #2b1a10;display:grid;place-items:center;padding:0}
+.zm button svg{width:22px;height:22px}.zm button[hidden]{display:none}
+#toast{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:#2b1a10;color:#fff3d6;padding:8px 14px;border-radius:999px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;z-index:3}
+#toast.on{opacity:1}
+#modal{position:absolute;inset:5px;background:rgba(27,17,10,.7);display:grid;place-items:center;border-radius:8px;padding:16px;z-index:4}
+#modal[hidden]{display:none}
+:fullscreen body{overflow:auto}body{padding-top:env(safe-area-inset-top);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#modal.splash{background:#2b1a10 center/cover no-repeat;place-items:end center;padding:0}
+.sp{width:100%;text-align:center;padding:48px 16px 18px;background:linear-gradient(transparent,rgba(27,17,10,.85) 55%);border-radius:0 0 8px 8px;color:#fff3d6}
+.sp h2{font:400 clamp(40px,8vw,68px)/1 'Lilita One',cursive;margin:0;color:var(--gold);text-shadow:0 4px 0 #2b1a10,0 0 2px #2b1a10}
+.sp p{margin:4px 0 0;font-weight:800;letter-spacing:.5px}
+.sp .big{max-width:320px;margin:12px auto 0}
+.card{background:var(--panel);color:var(--ink);border-radius:18px;padding:22px;text-align:center;max-width:360px;width:100%;border:3px solid #2b1a10;box-shadow:0 8px 0 #2b1a10}
+.card h2{font:400 38px/1.05 'Lilita One',cursive;margin:0 0 6px}
+.card p{margin:6px 0}
+.stars{font-size:46px;letter-spacing:4px;line-height:1;margin:6px 0 10px;color:#f2b632;text-shadow:0 3px 0 #8a5a10}
+.stars .off{opacity:.2;filter:grayscale(1)}
+.panel{background:var(--panel);border:3px solid #2b1a10;border-top:0;border-radius:0 0 16px 16px;padding:12px 14px 14px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.tabs button{position:relative}.tabs .dot{position:absolute;top:-8px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0483a;color:#fff;border:2px solid #2b1a10;font:800 12px/16px Nunito,sans-serif;font-style:normal}
+#modal:not(.splash){position:fixed;inset:0;border-radius:0;z-index:60;padding:12px}
+#modal:not(.splash) .card.wide{max-height:calc(100dvh - 24px)}
+.daily{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:4px 0 8px}
+.dd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:2px solid var(--line);border-radius:10px;background:light-dark(#fff,#3a2c20);font-size:13px}
+.dd .ic{width:22px;height:22px}.dd b{font-size:13px}.dd small{color:var(--mute);font-size:11px}
+.dd.got{opacity:.45}.dd.now{border-color:#2a9d3a;background:light-dark(#e6ffd8,#2c4a22);box-shadow:0 0 0 2px #7be04a}
+.ach{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ach li{display:flex;align-items:center;gap:10px;background:light-dark(#fff,#3a2c20);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.ach .as{display:flex;flex-direction:column;color:#e0a020;font-size:15px;line-height:1}.ach .as .off{color:var(--line)}
+.ach .ab{flex:1;min-width:0}.ach .ab small{display:block;color:var(--mute);font-size:13px}.ach .prog{height:10px;margin:4px 0 2px}
+.ach button{min-height:44px;border:2px solid #2b1a10;border-radius:10px;background:linear-gradient(#b8f08a,#5cc03a);padding:4px 10px;font-weight:800;box-shadow:0 3px 0 #2b1a10;white-space:nowrap}
+.ach .ar{font-weight:800;color:var(--mute);white-space:nowrap}
+.chat{max-height:240px;overflow:auto;background:light-dark(#fff,#2a2018);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.chat p{margin:0 0 6px;overflow-wrap:anywhere}.chat p.sys{color:var(--mute);font-style:italic}
+.chatf{display:flex;gap:8px;margin-bottom:10px}.chatf input{flex:1;min-width:0;min-height:44px;border:2px solid #2b1a10;border-radius:10px;padding:0 12px;font:600 16px Nunito,sans-serif;background:light-dark(#fff,#3a2c20);color:var(--ink)}
+.chatf button,.log li button{min-height:44px;border:2px solid #2b1a10;border-radius:10px;background:#fffaf0;color:#2b1a10;padding:6px 14px;font-weight:800;box-shadow:0 3px 0 #2b1a10}
+.chatf button.grn{background:linear-gradient(#b8f08a,#5cc03a)}
+.req{border:2px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px}.req p{margin:0 0 6px}
+.gsi{display:flex;align-items:center;justify-content:center;gap:10px}.tile.ad{background:linear-gradient(#ffe08a,#f2b632)}.chat .rep{border:0;background:none;color:var(--mute);font-size:14px;cursor:pointer;min-height:0;padding:0 4px}
+.cb{display:inline-block;width:14px;height:14px;border-radius:4px;border:2px solid #2b1a10;margin-right:6px;vertical-align:-1px}
+@media(max-width:520px){.tabs button{font-size:13px!important;padding:0 1px}.tabs{gap:4px}}
+.tile .lvb{position:absolute;top:4px;left:6px;background:linear-gradient(#5a95ef,#2f6fd6);color:#fff;border:1.5px solid #142c57;border-radius:999px;padding:0 6px;font-size:11px;font-weight:800;line-height:16px}
+.row.heroes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.tile.hero{justify-content:flex-start}.tile.hero img{width:96px;height:96px}
+.tile.hero small b{color:var(--ink)}
+.tile.lk img{filter:grayscale(1) brightness(.55)}.tile.lk{opacity:.8}
+.card.wide{max-width:440px;max-height:calc(100% - 8px);overflow:auto}
+.upm img{width:120px;height:120px;display:block;margin:-6px auto 0}.upm h2{margin:0}.upm .lvl{margin:0 0 8px;color:var(--mute)}.upm .lvl b{color:#2a9d3a}
+.upm table{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:15px}.upm td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.upm td:first-child{text-align:left;white-space:normal;color:var(--mute)}
+.upm td.nx{font-weight:800}.upm td i{font-style:normal;color:#2a9d3a;font-size:13px}
+.unl{text-align:left;margin:6px 0;font-size:14px}ul.unl{padding-left:20px;margin:0 0 10px;columns:2;column-gap:16px}ul.unl li{break-inside:avoid}
+.upm .big{margin-top:8px}.upm .mb{display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:end}.upm img{width:96px!important;height:96px!important}.tile.up{background:linear-gradient(#b8f08a,#5cc03a)}
+.tile.abil{background:linear-gradient(#ffe48a,#f2a524);animation:pl 1s ease-in-out infinite}
+.tabs button{min-height:46px;border:3px solid #2b1a10;border-radius:12px;background:light-dark(linear-gradient(#fffdf6 0 50%,#f1e2c2 50%),linear-gradient(#4a3a2c 0 50%,#3a2c20 50%));font:400 18px 'Lilita One',cursive;box-shadow:0 3px 0 #2b1a10}
+.tabs button.on{background:linear-gradient(#ffd55a 0 50%,#f2a524 50%);color:#2b1a10}
+.pulse{animation:pl 1s ease-in-out infinite}
+@keyframes pl{50%{transform:translateY(-3px);box-shadow:0 6px 0 #2b1a10,0 0 0 4px #ffd55a}}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.lbl{font:400 19px/1.1 'Lilita One',cursive;margin:14px 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 8px}
+.lbl:first-child{margin-top:0}.lbl small{font:600 14px Nunito,sans-serif;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer}
+.tile{position:relative;min-height:44px;background:light-dark(linear-gradient(#fffdf6,#f3e6c6),linear-gradient(#45362a,#35281e));border:2px solid #2b1a10;border-radius:14px;padding:6px 8px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 4px 0 #2b1a10}
+.tile img{width:64px;height:64px;margin:-2px 0 0}
+.tile b{font-weight:800;font-size:15px;line-height:1.2}
+.tile span{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:800}
+.tile small{color:var(--mute);font-size:13px;line-height:1.25}
+.tile .cnt{position:absolute;top:4px;right:6px;background:#2b1a10;color:#fff;border-radius:999px;padding:0 7px;font-size:13px;font-weight:800}
+.tile.on{background:linear-gradient(#cfe2ff,#9fc2f7);color:#14233d;box-shadow:0 4px 0 #1d3f7a;border-color:#1d3f7a}
+.tile.on small{color:#2a3f63}
+.tile:disabled{opacity:.45;cursor:not-allowed}.tile.dim{opacity:.6}
+.tile:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #2b1a10}
+.big{min-height:54px;width:100%;margin-top:12px;border:3px solid #2b1a10;border-radius:14px;background:linear-gradient(#ffd55a 0 50%,#f2a524 50%);color:#2b1a10;font:400 23px 'Lilita One',cursive;box-shadow:0 5px 0 #2b1a10;text-shadow:0 1px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;gap:8px}
+.big.red{background:linear-gradient(#ff8466 0 50%,#e0482d 50%);color:#fff;text-shadow:0 2px 0 #7a1d0e}
+.big.grn{background:linear-gradient(#8fe36a 0 50%,#4cae32 50%);color:#fff;text-shadow:0 2px 0 #1f5a10}
+.big.sm{min-height:46px;font-size:19px;margin-top:8px}
+.big:disabled{opacity:.5;cursor:not-allowed}
+.big:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #2b1a10}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 10px}
+.sel{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.sel img{width:88px;height:88px}
+.sel h3{font:400 26px/1.1 'Lilita One',cursive;margin:0}
+.sel p{margin:2px 0 0;color:var(--mute)}
+.lv{display:inline-block;background:#2b1a10;color:#f6e7c8;border-radius:999px;padding:1px 10px;font:800 14px Nunito,sans-serif;margin-left:6px;vertical-align:4px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns .tile{flex:1 1 140px;flex-direction:row;justify-content:center;font-weight:800;padding:8px;gap:6px}
+.prog{height:14px;background:#1a0f08;border-radius:7px;overflow:hidden;border:2px solid #120a05;margin-top:8px}
+.prog i{display:block;height:100%;background:linear-gradient(#9fe36a,#4cae32);width:0}
+.stat{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:800;margin-bottom:6px;align-items:center}
+.stat span{white-space:nowrap;display:flex;align-items:center;gap:4px}
+.q{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:52px;background:light-dark(#efe1c0,#221a13);border-radius:12px;padding:6px}
+.q .qi{position:relative;width:48px;height:48px;border-radius:10px;background:light-dark(#fff,#3a2c20);border:2px solid #2b1a10;padding:0}
+.q .qi img{width:44px;height:44px}
+.q .qi b{position:absolute;right:-4px;top:-6px;background:#e0482d;color:#fff;border-radius:999px;font-size:12px;padding:0 5px}
+.q .qi .qp{position:absolute;left:2px;right:2px;bottom:2px;height:5px;background:#1a0f08;border-radius:3px;overflow:hidden}
+.q .qi .qp i{display:block;height:100%;width:0;background:#7be04a}
+.q small{color:var(--mute);padding:0 6px}
+.note{background:linear-gradient(#fff4c8,#ffe08a);color:#3a2408;border:3px solid #2b1a10;border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 3px 0 #2b1a10}
+.note p{margin:0;flex:1 1 220px;font-weight:800}
+.note.war{background:linear-gradient(#ffd2c4,#ff9f86)}
+.note button{min-height:44px;border:2px solid #2b1a10;border-radius:10px;background:#fffaf0;padding:6px 12px;font-weight:800;box-shadow:0 3px 0 #2b1a10}
+.stg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.stg .tile{padding:8px 4px}
+.stg .tile .s{color:#f2b632;font-size:18px;letter-spacing:1px;text-shadow:0 1px 0 #6b4a10;line-height:1}
+.stg .tile .s .off{color:#bba98a;text-shadow:none}
+.stg .tile b{font:400 22px/1 'Lilita One',cursive}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.log li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:light-dark(#fff,#3a2c20);border:2px solid var(--line);border-radius:12px;padding:8px 10px}
+.log li p{margin:0;flex:1 1 200px}
+.log button{min-height:44px;border:2px solid #2b1a10;border-radius:10px;background:linear-gradient(#ff8466,#e0482d);color:#fff;font-weight:800;padding:4px 12px;box-shadow:0 3px 0 #2b1a10}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tg button{min-width:76px;min-height:40px;border-radius:999px;border:2px solid #2b1a10;font-weight:800;background:#cfc6b6}
+.tg button.on{background:#6fcf4a;color:#123a08}
+.lg{display:flex;flex-wrap:wrap;gap:8px}
+.lg span{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:light-dark(#fff,#3a2c20);border:2px solid var(--line);font-weight:800;font-size:14px}
+.lg span.on{border-color:#2b1a10;background:#ffe08a;color:#2b1a10}
+.lg svg{width:26px;height:26px}
+.foot{text-align:center;color:var(--mute);font-size:14px;margin:12px 0 0}
+.link{background:none;border:0;text-decoration:underline;padding:8px;min-height:44px}
+button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){h1{font-size:26px}.res{margin-left:0}.bar{width:78px}.bar.sm{width:56px}.tile img{width:52px;height:52px}.tabs button{font-size:16px}.zm{right:10px;bottom:10px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <h1>Stonehold <small class="h1k">Kingdoms</small></h1>
+    <div class="res" id="res"></div>
+  </header>
+  <div class="board" id="board"><canvas id="cv" aria-label="Game board"></canvas>
+    <div class="zm"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-act="mute" id="mute" aria-label="Sound on or off"></button><button data-act="fs" id="fsb" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="#2b1a10" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></button></div>
+    <div id="toast" role="status"></div><div id="modal" hidden></div></div>
+  <section class="panel" id="panel"></section>
+  <p class="foot">Your village saves on this device, and to your Google account once you sign in. Drag to look around, pinch or scroll to zoom.</p>
+  <section class="seo" id="about">
+    <h2>A free base-building strategy and PvP game</h2>
+    <p>Stonehold Kingdoms is a free strategy game you play in your browser or on Android. Build a village on a cliff-top plateau, clear the forest to grow your land, collect gold and potion, and upgrade your Keep through seven levels. Train an army of sixteen troops, from goblin thieves to frost and jade dragons, and lead five heroes with special abilities.</p>
+    <h3>Raid real players and join a clan</h3>
+    <p>Attack villages that other players built, steal their loot, climb from Bronze to Champion league and take revenge when someone raids you. Create or join a clan to chat and send troops to your clanmates.</p>
+    <h3>Features</h3>
+    <ul><li>Base building with 3D buildings that change as they level up</li><li>Real-time battles with spells: lightning, heal, rage, freeze and earthquake</li><li>15-stage campaign, daily rewards and 14 achievements</li><li>Online PvP raids, defense replays and revenge</li><li>Clans with chat and troop donations</li><li>Google sign-in to save your progress across devices</li></ul>
+    <h3>Questions</h3>
+    <p><b>Is it free?</b> Yes, completely free, with optional ads in the Android app.<br><b>Do I need to install anything?</b> No. It runs in any modern browser on phone or computer, and you can add it to your home screen.<br><b>Is there an Android app?</b> Yes, Stonehold Kingdoms is coming to Google Play.</p>
+    <p class="links"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a> · <a href="delete-account.html">Delete your account</a></p>
+  </section>
+</main>
+<script>
+{

@@ -1,0 +1,6 @@
+node_modules/
+secrets/
+android/app/google-services.json
+android/app/build/
+android/.gradle/
+android/build/
