@@ -1,4 +1,4 @@
-# Stonehold Kingdoms – going live (paused 3 Dec 2026, v11 in progress)
+# Stonehold Kingdoms – going live (paused 3 Dec 2026 22:40, steps 1–4 done; next: AdMob)
 
 Upload both zips next time and say **"continue from HANDOFF.md in Stonehold-Kingdoms-launch"**.
 
@@ -13,7 +13,9 @@ Upload both zips next time and say **"continue from HANDOFF.md in Stonehold-King
 - Steps 1–3 below are DONE: Firestore rules published; SHA-1 added and google-services.json downloaded; repo **github.com/Faiq2207/stonehold** created and pushed, Pages on (source: GitHub Actions), site live at https://faiq2207.github.io/stonehold/ (privacy, terms, delete-account all 200).
 - Site address changed from sadeeqkhan-lab.github.io to **faiq2207.github.io** everywhere; `faiq2207.github.io` added to Firebase authorized domains (old sadeeqkhan-lab entry can be removed).
 - Workflows updated to current action versions (checkout v7, pages v5/v6, setup-node v7, setup-java v6, upload-artifact v7).
-- Step 4: secret values are in `Downloads/stonehold-github-secrets.txt` on the PC — add the 3 secrets by hand, then delete that file and run "Build Android app".
+- Step 4 DONE: the 3 secrets are set. "Build Android app" run #3 succeeded and its check step confirmed: Firebase project stonehold-kingdoms, package com.stoneholdkingdoms.app, and the .aab and .apk are signed with the upload key (SHA-1 44:73:…:67:90). The signed .aab/.apk are in that run's "stonehold-android" artifact on GitHub (Actions → Build Android app → run #3 → Artifacts); artifacts expire after 90 days, so just re-run the workflow if needed.
+- Delete `Downloads/stonehold-github-secrets.txt` on the PC (it holds the keystore password) if not done yet.
+- **Next: step 5 (AdMob)**, then step 6 (Play Console closed test). Store screenshots and a 1024×500 feature graphic still need making.
 - A 7-day token `stonehold-claude-setup` (expires 10 Dec) exists for pushing; revoke it in GitHub → Settings → Developer settings when finished.
 
 ## Done
