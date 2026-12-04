@@ -1,7 +1,7 @@
 /* ---------- v9: online play (live version only) ----------
    Shared store paths:
      villages/<uid>  each player's published village (only they write it)
-     hits/<id>       an attack on someone; the defender applies it and deletes it
+     hits/<uid>      the one pending attack on player <uid>; the defender applies it and deletes it (v12: one at a time, then a shield)
      clans/<id>      clan name, colour, leader and member list
      chat/<id>       one clan chat message
      req/<uid>       a player's open request for troops
@@ -22,27 +22,34 @@ function sanRep(r){if(!r||typeof r!='object')return null;const n=(v,a,b)=>Math.m
   const acts=(Array.isArray(r.acts)?r.acts:[]).slice(0,600).filter(a=>Array.isArray(a)&&typeof a[1]=='string'&&(a[1][0]=='!'?HS[a[1].slice(1)]:(U[a[1]]||SP[a[1]]||HS[a[1]]))).map(a=>a[1][0]=='!'?[n(a[0],0,1e6)|0,a[1]]:[n(a[0],0,1e6)|0,a[1],n(a[2],0,G),n(a[3],0,G)]);
   return{kind:'online',o:{name:String((r.o&&r.o.name)||'').slice(0,24)},seed:n(r.seed,1,1e9)|0,L:n(r.L,1,MAXK)|0,lv:pickN(r.lv,[...Object.keys(U),...Object.keys(SP),...Object.keys(HS)],40,1),army:pickN(r.army,Object.keys(U),300),spells:pickN(r.spells,Object.keys(SP),20),heroes:pickN(r.heroes,Object.keys(HS),40,1),acts:r.g==G?acts:acts.map(a=>a.length>2?[a[0],a[1],a[2]+OFS,a[3]+OFS]:a),base:unpackBase((r.base||[]).map(b=>b&&[b.t,b.x,b.y,b.lvl]),r.g),res:{st:n(r.res&&r.res.st,0,3)|0,pct:n(r.res&&r.res.pct,0,100)|0},t:n(r.t,0,9e15)}}
 let lastPub='';
-async function pub(){if(!NET.on||NET.ro)return;const body={g:G,name:S.name,keep:hallLvl(),tro:S.tro,gold:Math.floor(S.gold/100)*100,grain:Math.floor(S.grain/100)*100,bs:packBase(),clan:S.clan||''},js=JSON.stringify(body);if(js===lastPub&&NOW()-NET.pubT<6*3600e3)return;NET.pubT=NOW();try{await NET.db.doc('villages/'+NET.uid).set({...body,t:NOW()});lastPub=js;
+async function pub(){if(!NET.on||NET.ro)return;const body={g:G,name:S.name,keep:hallLvl(),tro:S.tro,gold:Math.floor(S.gold/100)*100,grain:Math.floor(S.grain/100)*100,bs:packBase(),clan:S.clan||'',sh:Math.max(0,Math.round(+S.sh||0))},js=JSON.stringify(body);if(js===lastPub&&NOW()-NET.pubT<6*3600e3)return;NET.pubT=NOW();try{await NET.db.doc('villages/'+NET.uid).set({...body,t:NOW()});lastPub=js;
   if(S.clan)await NET.db.doc('clans/'+S.clan).update({members:{[NET.uid]:{n:S.name,tro:S.tro,k:hallLvl(),t:NOW()}}}).catch(()=>{})}catch(e){NET.why=olErr(e)}}
 let pubH=null;function pubSoon(){if(!NET.on)return;clearTimeout(pubH);pubH=setTimeout(pub,Math.max(2000,30000-(NOW()-NET.pubT)))}
 /* ---------- attacking real players ---------- */
-async function findPlayers(){if(!NET.on)return;NET.busy=true;panel();try{const q=await NET.db.collection('villages').orderBy('t','desc').limit(200).get();
-  const k=hallLvl(),list=q.docs.map(d=>Object.assign({uid:d.id},d.data())).filter(v=>v.uid!=NET.uid&&NOW()-v.t<30*864e5&&Array.isArray(v.bs)&&v.bs.length);
+async function findPlayers(){if(!NET.on)return;NET.busy=true;panel();try{const k=hallLvl(),now=NOW(),seen={},list=[];
+  const add=q=>{for(const d of q.docs){if(seen[d.id])continue;seen[d.id]=1;const v=Object.assign({uid:d.id},d.data());if(v.uid!=NET.uid&&now-v.t<30*864e5&&Array.isArray(v.bs)&&v.bs.length&&!((+v.sh||0)>now))list.push(v)}};
+  /* v12: read a small trophy band near you (about 25 villages), not the 200 newest, to stay inside the free database plan */
+  for(const w of[150,500]){const lo=Math.max(0,S.tro-w),hi=S.tro+w;add(await NET.db.collection('villages').where('tro','>=',lo).where('tro','<=',hi).limit(25).get());if(list.length>=5)break}
+  if(list.length<3)add(await NET.db.collection('villages').orderBy('t','desc').limit(25).get());
   list.sort((a,b)=>Math.abs(a.keep-k)-Math.abs(b.keep-k)||Math.abs(a.tro-S.tro)-Math.abs(b.tro-S.tro));NET.players=list.slice(0,8);NET.pErr=''}catch(e){NET.pErr=olErr(e)}NET.busy=false;panel()}
 const olLoot=v=>{const c=300+400*(v.keep||1);return{gold:Math.floor(Math.min(c*4,Math.max(c,(+v.gold||0)*.15))),grain:Math.floor(Math.min(c*4,Math.max(c,(+v.grain||0)*.15)))}};
-function attackPlayer(v,rev){if(!used(S.army)&&!altar()){toast('Train some troops first');return}
+async function attackPlayer(v,rev){if(!used(S.army)&&!altar()){toast('Train some troops first');return}
+  if((+v.sh||0)>NOW()){toast((v.name||'That player')+' has a shield for '+fmt((v.sh-NOW())/1000));return}
+  try{const h=await NET.db.doc('hits/'+v.uid).get();if(h.exists){toast((v.name||'That player')+' was just raided. Try someone else.');if(NET.players){NET.players=NET.players.filter(x=>x.uid!=v.uid);panel()}return}}catch(e){}
+  if((+S.sh||0)>NOW()){S.sh=0;save();pubSoon();toast('Attacking removed your shield')}
   const o={uid:v.uid,name:String(v.name||'Chief').slice(0,24),base:unpackBase(v.bs,v.g),L:Math.max(1,Math.min(MAXK,v.keep|0||1)),v:0,loot:olLoot(v)};if(rev!=null){o.li=rev;makeRaid('rev',o)}else makeRaid('online',o)}
 async function revengePlayer(i){const l=S.log[i];try{const d=await NET.db.doc('villages/'+l.uid).get();if(!d.exists){toast(l.name+' has left the game');return}attackPlayer(Object.assign({uid:l.uid},d.data()),i)}catch(e){toast(olErr(e))}}
-async function onlineHit(A0,rp,g,st){stat('online');if(!NET.on||NET.ro)return;try{const r={...rp,o:{name:S.name}};await NET.db.collection('hits').add({to:A0.o.uid,from:NET.uid,name:S.name,stars:st,pct:rp.res.pct,gold:g.gold,grain:g.grain,t:NOW(),rp:r})}catch(e){toast(olErr(e))}pubSoon()}
+async function onlineHit(A0,rp,g,st){stat('online');if(!NET.on||NET.ro)return;try{const r={...rp,o:{name:S.name}};await NET.db.doc('hits/'+A0.o.uid).set({to:A0.o.uid,from:NET.uid,name:S.name,stars:st,pct:rp.res.pct,gold:g.gold,grain:g.grain,t:NOW(),rp:r})}catch(e){toast(e&&e.code=='invalid_argument'?'Someone else raided this village first, so this raid did not count.':olErr(e))}pubSoon()}
 async function pullHits(){if(!NET.on)return;try{const q=await NET.db.collection('hits').where('to','==',NET.uid).get();let n=0;
-  for(const d of q.docs){const h=d.data();if(S.seenHits&&S.seenHits.includes(d.id))continue;const lg=Math.floor(Math.min(S.gold*.25,+h.gold||0)),lw=Math.floor(Math.min(S.grain*.25,+h.grain||0)),st=Math.max(0,Math.min(3,h.stars|0));
+  for(const d of q.docs){const h=d.data();if(S.seenHits&&S.seenHits.includes(d.id+':'+(+h.t||0))){NET.db.doc('hits/'+d.id).delete().catch(()=>{});continue}const lg=Math.floor(Math.min(S.gold*.25,+h.gold||0)),lw=Math.floor(Math.min(S.grain*.25,+h.grain||0)),st=Math.max(0,Math.min(3,h.stars|0));
     S.gold-=lg;S.grain-=lw;const dt=st?-st*6:6;S.tro=Math.max(0,S.tro+dt);if(!st)stat('defw');
     const rp=sanRep(h.rp);if(rp)rp.name=String(h.name||'A player').slice(0,24);
     S.log.unshift({name:String(h.name||'A player').slice(0,24),uid:String(h.from||''),seed:0,L:hallLvl(),stars:st,lg,lw,t:+h.t||NOW(),rev:0,rp});n++;
-    S.seenHits=(S.seenHits||[]).concat(d.id).slice(-40);NET.db.doc('hits/'+d.id).delete().catch(()=>{})}
-  if(n){S.log=S.log.slice(0,8);save();toast(n==1?S.log[0].name+' raided your village!':n+' players raided your village!');sfx('horn');if(mode=='home')panel();pubSoon()}}catch(e){}}
+    S.seenHits=(S.seenHits||[]).concat(d.id+':'+(+h.t||0)).slice(-40);if(st||(+h.pct||0)>=40)S.sh=Math.max(+S.sh||0,NOW()+(st>=2?12:8)*3600e3);NET.db.doc('hits/'+d.id).delete().catch(()=>{})}
+  if(n){S.log=S.log.slice(0,8);save();toast(n==1?S.log[0].name+' raided your village!':n+' players raided your village!');sfx('horn');if(mode=='home')panel();lastPub='';pub()}}catch(e){}}
 function onlineAtkHTML(){if(!NET.on&&NET.why=='signin')return`<div class="lbl">Real players<small>Raid villages other people built</small></div><button class="big sm gsi" data-ol="signin">${GLOGO} Sign in with Google to raid real players</button>`;if(!NET.on)return NET.why&&NET.why!='offline'?`<div class="lbl">Real players</div><p style="color:var(--mute);margin:2px 0 6px">${esc(NET.why)}</p>`:'';
   let h=`<div class="lbl">Real players<small>Raid villages other people built</small></div>`;
+  if((+S.sh||0)>NOW())h+=`<p style="color:var(--mute);margin:2px 0 8px">🛡 Your shield: ${fmt((S.sh-NOW())/1000)} left. Attacking a real player removes it.</p>`;
   if(NET.pErr)h+=`<p style="color:var(--mute)">${esc(NET.pErr)}</p>`;
   if(!NET.players)return h+`<button class="big sm" data-ol="find" ${NET.busy?'disabled':''}>${NET.busy?'Looking…':'Find real players'}</button>`;
   if(!NET.players.length)return h+`<p style="color:var(--mute)">No other players yet. Share this page with friends (as Contributors) to raid each other.</p><button class="big sm" data-ol="find">Look again</button>`;

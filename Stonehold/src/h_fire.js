@@ -28,7 +28,7 @@ async function fbSignIn(){const M=FB.mod;if(!M||!FB.auth){toast('Still connectin
 async function fbSignOut(){try{if(isNative()&&plug('FirebaseAuthentication'))await plug('FirebaseAuthentication').signOut().catch(()=>{});await FB.mod.signOut(FB.auth)}catch(e){}S.uid=null;save();NET.on=false;NET.why='signin';toast('Signed out. Your village stays on this device.');panel()}
 async function fbSignedIn(u){NET.db=fbStore(FB.fs,FB.mod);NET.uid=u.uid;NET.on=true;NET.why='';NET.ro=false;
   if(!S.name||/^Chief [A-Z][a-z]+\d+$/.test(S.name)){const nm=(u.displayName||'').split(' ')[0];if(nm)S.name=nm.slice(0,14)+' '+(10+rnd(90))}
-  await cloudSync(u);await pub();await pullHits();if(S.clan)subClan();clearInterval(fbSignedIn.h);fbSignedIn.h=setInterval(()=>{pullHits();pollReq();cloudSave()},45000);if(mode=='home')panel()}
+  await cloudSync(u);await pub();await pullHits();if(S.clan)subClan();clearInterval(fbSignedIn.h);fbSignedIn.h=setInterval(()=>{if(document.visibilityState!='hidden'){pullHits();pollReq();cloudSave()}},120000);if(mode=='home')panel()}
 /* ---------- cloud save: users/<uid> holds the whole village ---------- */
 let lastCloud='';
 const progress=s=>{try{const h=(s.bs||[]).find(b=>b.t=='hall');return(h?h.lvl:1)*1e6+(s.bs||[]).reduce((a,b)=>a+(b.lvl||1),0)*100+(s.tro||0)}catch(e){return 0}};
