@@ -1,7 +1,7 @@
 /* ---------- v11: Firebase (website + Android): Google sign-in, cloud save, online store, rewarded ads ---------- */
 const FBCFG={apiKey:"AIzaSyDqharGyCoROSynFBOeN4m9gIj-JzNFxD4",authDomain:"stonehold-kingdoms.firebaseapp.com",projectId:"stonehold-kingdoms",storageBucket:"stonehold-kingdoms.firebasestorage.app",messagingSenderId:"16233527088",appId:"1:16233527088:web:8c9789862ad7513eaabaf5"};
 const FBV='10.14.1',FBURL=m=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}.js`;
-const ADS={rewarded:'ca-app-pub-3940256099942544/5224354917',testing:true,perDay:8,gems:8,speed:15*60};/* real unit id is set at build time */
+const ADS={rewarded:'ca-app-pub-7929046346464133/3301478303',testing:false,perDay:8,gems:8,speed:15*60};/* live AdMob rewarded unit (Stonehold Kingdoms) */
 const FB={on:false,mod:null,auth:null,fs:null,user:null,ready:null};
 const isNative=()=>!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const plug=n=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins[n];
