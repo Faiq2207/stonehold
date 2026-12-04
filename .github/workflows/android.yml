@@ -5,6 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Build the game page from source
+        run: bash Stonehold/build.sh && cp Stonehold/stonehold.html web/index.html
       - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - uses: actions/setup-java@v6
