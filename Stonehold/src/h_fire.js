@@ -54,13 +54,14 @@ function accountHTML(){if(window.claude&&claude.use&&!FB.on)return'';
   <button class="big sm red" data-ol="delacct" style="margin-top:8px">Delete my account and data</button>`}
 const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" style="vertical-align:-4px;background:#fff;border-radius:50%;padding:2px"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.7 13.2l7.8 6.1C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.4 14.4 0 0 1 9.5 24c0-1.6.3-3.2.9-4.7l-7.8-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.2-13.5-10l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 /* ---------- rewarded ads (Android app only) ---------- */
-const AD={ok:false,ready:false,busy:false};
+const AD={ok:false,ready:false,busy:false,priv:false};
 const adLeft=()=>{const d=new Date().toDateString();if(!S.ad||S.ad.d!==d)S.ad={d,n:0};return ADS.perDay-S.ad.n};
 async function adsInit(){const A=plug('AdMob');if(!isNative()||!A)return;try{await A.initialize({initializeForTesting:ADS.testing});
-  try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm()}catch(e){}
+  try{const ci=await A.requestConsentInfo();if(ci&&ci.isConsentFormAvailable&&ci.status==='REQUIRED')await A.showConsentForm();const c2=await A.requestConsentInfo();AD.priv=!!c2&&c2.privacyOptionsRequirementStatus==='REQUIRED'}catch(e){}
   AD.ok=true;adPrep()}catch(e){}}
 async function adPrep(){const A=plug('AdMob');if(!AD.ok||AD.ready)return;try{await A.prepareRewardVideoAd({adId:ADS.rewarded,isTesting:ADS.testing});AD.ready=true;if(mode=='home')panel()}catch(e){AD.ready=false;setTimeout(adPrep,60000)}}
-async function watchAd(kind){const A=plug('AdMob');if(!AD.ready||AD.busy)return;if(adLeft()<=0){toast('No more ad rewards today. Come back tomorrow!');return}AD.busy=true;
+async function adPrivacy(){const A=plug('AdMob');try{await A.showPrivacyOptionsForm()}catch(e){toast('Privacy choices are not available right now')}}
+async function watchAd(kind){const A=plug('AdMob');if(kind=='privacy'){adPrivacy();return}if(!AD.ready||AD.busy)return;if(adLeft()<=0){toast('No more ad rewards today. Come back tomorrow!');return}AD.busy=true;
   try{const r=await A.showRewardVideoAd();if(r){S.ad.n++;if(kind=='gems'){S.gems+=ADS.gems;toast(`+${ADS.gems} gems! Thanks for watching`);sfx('win')}else{const b=S.bs[sel];if(b&&b.bt&&b.bt>NOW()){b.bt-=ADS.speed*1000;toast('15 minutes skipped!');timers()}}save()}}catch(e){toast('The ad did not finish, so no reward this time')}
   AD.busy=false;AD.ready=false;adPrep();panel()}
 const adBtn=(kind,lbl)=>AD.ok?`<button class="tile ad" data-adw="${kind}" ${AD.ready&&adLeft()>0?'':'disabled'}>▶ ${lbl}<br><small>${AD.ready?adLeft()+' left today':'Loading ad…'}</small></button>`:'';
