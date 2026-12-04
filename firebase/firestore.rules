@@ -24,7 +24,7 @@ service cloud.firestore {
         && str(request.resource.data.name, 24)
         && num(request.resource.data.keep, 1, 7)
         && num(request.resource.data.tro, 0, 20000)
-        && num(request.resource.data.get('sh', 0), 0, 9e15);
+        && num(request.resource.data.get('sh', 0), 0, 99999999999999);
     }
 
     // A raid on player {to}. One pending raid per player at a time, none while they have a shield,
