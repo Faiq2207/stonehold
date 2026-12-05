@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="hud">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -176,6 +176,56 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:600px){h1{font-size:26px}.res{margin-left:0}.bar{width:78px}.bar.sm{width:56px}.tile img{width:52px;height:52px}.tabs button{font-size:16px}.zm{right:10px;bottom:10px}}
+
+/* v13: full-screen village. The board fills the screen, menus open as panels from the bottom */
+.hud,.hud body{height:100%;overflow:hidden;overscroll-behavior:none}
+.hud body{padding:0}
+.hud .wrap{max-width:none;margin:0;padding:0;height:100%;position:relative}
+.hud .board{position:absolute;inset:0;padding:0;border:0;display:block;background:#3f8726}
+.hud canvas{border-radius:0}
+.hud .top{position:fixed;top:0;left:0;right:0;z-index:5;border:0;border-radius:0;background:linear-gradient(rgba(27,17,10,.82),rgba(27,17,10,.45) 70%,rgba(27,17,10,0));padding:calc(env(safe-area-inset-top) + 6px) 62px 14px 8px;pointer-events:none}
+.hud .top h1{display:none}
+.hud .res{margin:0;gap:6px 8px;pointer-events:auto}
+.hud .bar{width:72px;height:20px}.hud .bar b{font-size:13px}.hud .chip .ic{width:26px;height:26px}
+.hud .zm,.hud .seo,.hud .foot{display:none}
+.hud #panel{display:none}
+.hud.sheet #panel,.hud.selb #panel,.hud.inraid #panel{display:block;position:fixed;left:0;right:0;bottom:0;z-index:8;border:3px solid #2b1a10;border-bottom:0;border-radius:18px 18px 0 0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));overflow:auto;box-shadow:0 -6px 18px rgba(0,0,0,.35);animation:shup .18s ease-out}
+.hud.sheet #panel{max-height:78%;max-height:78dvh}
+.hud.selb #panel{max-height:44%;max-height:44dvh}
+.hud.inraid #panel{max-height:46%;max-height:46dvh;background:light-dark(rgba(251,243,223,.94),rgba(42,32,24,.94));animation:none}
+@keyframes shup{from{transform:translateY(40px);opacity:.4}}
+.shh{position:sticky;top:-12px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-12px -14px 8px;padding:10px 14px 8px;background:var(--panel);border-bottom:2px solid var(--line)}
+.shh b{font:400 26px/1 'Lilita One',cursive}
+.shx{width:44px;height:44px;flex:none;border-radius:50%;border:3px solid #2b1a10;background:linear-gradient(#ff8466 0 50%,#e0482d 50%);color:#fff;font:400 22px/1 'Lilita One',cursive;box-shadow:0 3px 0 #2b1a10;padding:0}
+.hud.selb #panel .sel{gap:10px;margin-bottom:6px}.hud.selb #panel .sel img{width:64px;height:64px}.hud.selb #panel .sel p{display:none}
+.hud.selb #panel .btns{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;padding-bottom:6px}.hud.selb #panel .btns .tile{flex:none;min-width:92px;white-space:nowrap}
+.hud.selb #panel .note,.hud.inraid #panel .note{margin:0}
+.hud.inraid .top{display:none}
+.hud.inraid #panel .row{display:flex;overflow-x:auto;gap:8px;padding-bottom:6px}
+.hud.inraid #panel .row .tile{flex:none;width:84px}.hud.inraid #panel .row .tile img{width:50px;height:50px}
+.hud.inraid #panel .lbl{margin:4px 0 6px}.hud.inraid #panel .big{min-height:46px;font-size:19px;margin-top:8px}
+#hud{display:none}
+.hud #hud{display:block;position:fixed;inset:0;z-index:6;pointer-events:none}
+.hud.sheet #hud,.hud.selb #hud,.hud.inraid #hud{display:none}
+.hb{pointer-events:auto;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:76px;height:76px;padding:0;border-radius:50%;border:3px solid #2b1a10;box-shadow:0 4px 0 #2b1a10,0 6px 14px rgba(0,0,0,.35);background:linear-gradient(#fffdf6 0 50%,#efdfbd 50%);color:#2b1a10;font:400 15px/1 'Lilita One',cursive}
+.hb svg{width:34px;height:34px;margin-bottom:1px}
+.hb.sm{width:60px;height:60px;font-size:12px}.hb.sm svg{width:26px;height:26px}
+.hb.atk{left:12px;bottom:calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#ff9a72 0 50%,#e0482d 50%);color:#fff;text-shadow:0 2px 0 #7a1d0e;width:86px;height:86px;font-size:17px}
+.hb.shop{right:12px;bottom:calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#ffd55a 0 50%,#f2a524 50%);width:86px;height:86px;font-size:17px}
+.hb.clan{left:24px;bottom:calc(116px + env(safe-area-inset-bottom))}
+.hb.army{right:24px;bottom:calc(116px + env(safe-area-inset-bottom))}
+.hb.gear{right:8px;top:calc(env(safe-area-inset-top) + 8px);width:46px;height:46px}.hb.gear svg{width:26px;height:26px;margin:0}
+.hb:active{transform:translateY(3px);box-shadow:0 1px 0 #2b1a10}
+.hb .dot{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#e0483a;color:#fff;border:2px solid #2b1a10;font:800 12px/18px Nunito,sans-serif}
+.hb.pulse{animation:hp 1s ease-in-out infinite}
+@keyframes hp{50%{transform:scale(1.08);box-shadow:0 4px 0 #2b1a10,0 0 0 6px #ffd55a}}
+#tip{display:none}
+.hud #tip{display:block;position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 92px);z-index:7;pointer-events:none}
+.hud #tip .note{pointer-events:auto;margin:0 0 6px;padding:8px 10px;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.3;box-shadow:0 4px 12px rgba(0,0,0,.3)}.hud #tip .note p{margin:0;flex:1}.hud #tip .note button{flex:none;min-height:36px;padding:2px 10px;font-size:13px;margin:0}
+.hud.sheet #tip,.hud.inraid #tip{display:none}
+.hud #toast{position:fixed;top:calc(env(safe-area-inset-top) + 96px);z-index:70}
+.hud #modal.splash{position:fixed;inset:0;border-radius:0;z-index:50}
+.hud .sp{border-radius:0;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -186,7 +236,7 @@ button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
   </header>
   <div class="board" id="board"><canvas id="cv" aria-label="Game board"></canvas>
     <div class="zm"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-act="mute" id="mute" aria-label="Sound on or off"></button><button data-act="fs" id="fsb" aria-label="Full screen" hidden><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="#2b1a10" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg></button></div>
-    <div id="toast" role="status"></div><div id="modal" hidden></div></div>
+    <div id="toast" role="status"></div><div id="modal" hidden></div><div id="tip"></div><nav id="hud" aria-label="Main menu"></nav></div>
   <section class="panel" id="panel"></section>
   <p class="foot">Your village saves on this device, and to your Google account once you sign in. Drag to look around, pinch or scroll to zoom.</p>
   <section class="seo" id="about">
