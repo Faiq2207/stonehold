@@ -20,6 +20,7 @@ function draw(){NF=dayNight();glows=[];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.ima
   ctx.translate(W/2+view.x+sk[0],H/2+view.y+sk[1]);ctx.scale(view.z,view.z);ctx.translate(-W/2,-H/2);
   if(!terrain()&&bgC)ctx.drawImage(bgC,0,0,W,H);riverFX();
   const raid=mode=='raid',dm=raid&&(A.kind=='def'||A.kind=='test'),en=raid&&!dm,bs=raid?A.bs:S.bs,wl=new Set(bs.filter(b=>b.t=='wall'&&!b.dead).map(b=>b.x+','+b.y)),nb=(x,y)=>wl.has(x+','+y),m=hw*4*view.z;
+  groundFX(bs);
   if(raid&&!A.over&&!A.ai){for(let i=0;i<G*G;i++)if(A.nd[i]){const x=i%G,y=Math.floor(i/G);poly([P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)],'rgba(150,30,10,.12)',0)}}
   if(raid)for(const z of A.zones){if(z.k=='lava'){const[a,b]=P(z.x,z.y),k=Math.min(1,(5-z.t)*4)*Math.min(1,z.t*2),rx=z.r*1.414*hw,ry=z.r*1.414*hh;ctx.globalAlpha=k;const g=ctx.createRadialGradient(a,b,0,a,b,rx);g.addColorStop(0,'rgba(255,220,90,.85)');g.addColorStop(.45,'rgba(255,110,20,.7)');g.addColorStop(1,'rgba(120,20,0,.15)');ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(a,b,rx,ry,0,0,7);ctx.fill();
       ctx.strokeStyle='rgba(60,10,0,.6)';ctx.lineWidth=LW*1.5;for(let i=0;i<6;i++){const an=i*1.05+z.x;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+Math.cos(an)*rx*.8,b+Math.sin(an)*ry*.8);ctx.stroke()}ctx.globalAlpha=1;continue}
@@ -35,7 +36,7 @@ function draw(){NF=dayNight();glows=[];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.ima
   if(ph)Lst.push({k:ph.x+ph.y+DEF[ph.t].s,f:()=>{ctx.globalAlpha=.75;drawB(ph,false,nb);ctx.globalAlpha=1}});
   if(!raid){campTroops(Lst);landDraw(Lst)}
   if(raid)for(const u of A.units)Lst.push({k:u.x+u.y+(isAir(u)?3:0),f:()=>drawU(u)});else for(const c of crew)Lst.push({k:c.x+c.y,f:()=>drawU({t:'builder',x:c.x,y:c.y,hp:1,max:1,dir:c.dir,mv:c.mv,work:c.work,lg:0})});
-  Lst.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
+  Lst.sort((a,b)=>a.k-b.k).forEach(o=>o.f());if(!raid){flyFX();if(typeof tutArrow=='function')tutArrow()}
   if(!IMG.t_land)for(const d of DECF)if(visible(...P(d.x,d.y),m))drawDec(d);
   bs.forEach(b=>{if(DEF[b.t].trap||b.dead)return;if(!raid&&b===S.bs[moving])return;bubble(b)});
   if(raid){for(const p of A.proj){const[sx,sy]=P(p.x,p.y,p.z);if(p.k=='cannon'||p.k=='mortar'){const r=hw*(p.k=='mortar'?.22:.15);circle(sx,sy,r,'#1d1e21');circle(sx-r*.35,sy-r*.35,r*.35,'#777');const[gx,gy]=P(p.x,p.y);ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(gx,gy,r,r*.5,0,0,7);ctx.fill()}
@@ -59,7 +60,23 @@ function draw(){NF=dayNight();glows=[];ctx.setTransform(dpr,0,0,dpr,0,0);ctx.ima
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(wx.k=='rain'){ctx.fillStyle='rgba(40,60,90,.16)';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(200,220,255,.55)';ctx.lineWidth=1.2;ctx.beginPath();for(const d of drops){ctx.moveTo(d[0],d[1]);ctx.lineTo(d[0]-3,d[1]+12)}ctx.stroke()}
   if(wx.k=='leaves')for(const f of leaves){ctx.save();ctx.translate(f[0],f[1]);ctx.rotate(f[2]);ctx.fillStyle=f[3];ctx.beginPath();ctx.ellipse(0,0,6,3,0,0,7);ctx.fill();ctx.restore()}
+  if(mode=='home')birdsFX();{const wl=ctx.createLinearGradient(0,0,W,H);wl.addColorStop(0,'rgba(255,214,140,.13)');wl.addColorStop(.45,'rgba(255,214,140,0)');wl.addColorStop(1,'rgba(25,35,70,.13)');ctx.fillStyle=wl;ctx.fillRect(0,0,W,H)}
   const vg=ctx.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,20,0,.35)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
+/* v14: one joined-up village: earthy yards under buildings and stone paths from the Keep to every building */
+function groundFX(bs){const hall=bs.find(b=>b.t=='hall'&&!b.dead),big=bs.filter(b=>{const d=DEF[b.t];return d&&!b.dead&&!d.trap&&!d.obs&&b.t!='wall'});if(!big.length)return;
+  for(const b of big){const s=DEF[b.t].s,e=.32;poly([P(b.x-e,b.y-e),P(b.x+s+e,b.y-e),P(b.x+s+e,b.y+s+e),P(b.x-e,b.y+s+e)],'rgba(160,128,78,.30)',0)}
+  if(!hall)return;const hs=DEF.hall.s,hx=hall.x+hs/2,hy=hall.y+hs/2;ctx.lineJoin='round';ctx.lineCap='round';
+  const path=()=>{ctx.beginPath();for(const b of big){if(b===hall)continue;const s=DEF[b.t].s,bx=b.x+s/2,by=b.y+s/2;ctx.moveTo(...P(hx,hy));ctx.lineTo(...P(bx,hy));ctx.lineTo(...P(bx,by))}};
+  path();ctx.strokeStyle='rgba(96,74,44,.45)';ctx.lineWidth=hw*.62;ctx.stroke();path();ctx.strokeStyle='rgba(206,186,140,.9)';ctx.lineWidth=hw*.48;ctx.stroke();
+  ctx.setLineDash([hw*.12,hw*.22]);ctx.strokeStyle='rgba(150,128,90,.55)';ctx.lineWidth=hw*.2;ctx.stroke();ctx.setLineDash([])}
+/* butterflies over the village and a flock of birds now and then */
+function flyFX(){if(thumbing)return;const cols=['#ffd34d','#ff8fd0','#9fdcff','#fff'];for(let i=0;i<4;i++){const t=tm*.35+i*1.7,x=G/2+Math.sin(t*1.3+i)*5,y=G/2+Math.cos(t*.9+i*2)*5,z=.8+Math.sin(t*3)*.25,[a,b]=P(x,y,z),fl=Math.abs(Math.sin(tm*14+i))*hw*.16+hw*.03;
+  ctx.fillStyle=cols[i];ctx.beginPath();ctx.ellipse(a-fl*.6,b,fl,hw*.09,-.4,0,7);ctx.ellipse(a+fl*.6,b,fl,hw*.09,.4,0,7);ctx.fill()}}
+let BIRDS=null;
+function birdsFX(){if(!BIRDS||tm-BIRDS.t0>BIRDS.dur){BIRDS={t0:tm+8+Math.random()*14,dur:9,y:H*(.15+Math.random()*.35),d:Math.random()<.5?1:-1,n:3+rnd(3)}}const p=(tm-BIRDS.t0)/BIRDS.dur;if(p<0||p>1)return;
+  ctx.lineWidth=2;ctx.lineCap='round';for(let i=0;i<BIRDS.n;i++){const x=BIRDS.d>0?-40+p*(W+80)-i*18:W+40-p*(W+80)+i*18,y=BIRDS.y+i*9+Math.sin(tm*2+i)*4,f=Math.sin(tm*12+i*1.3)*5;
+    ctx.strokeStyle='rgba(15,25,35,.75)';ctx.beginPath();ctx.moveTo(x-8,y-f);ctx.quadraticCurveTo(x-3,y-2,x,y);ctx.quadraticCurveTo(x+3,y-2,x+8,y-f);ctx.stroke();
+    ctx.fillStyle='rgba(10,30,5,.15)';ctx.beginPath();ctx.ellipse(x+30,y+90,5,2,0,0,7);ctx.fill()}}
 const CAMPSLOT=(()=>{const o=[];for(const[r,n]of[[.78,6],[1.18,9]])for(let i=0;i<n;i++){const a=-.95+i*(3.3/(n-1));o.push([Math.cos(a)*r,Math.sin(a)*r])}return o})();
 function campTroops(Lst){const cs=S.bs.filter((b,i)=>b.t=='acamp'&&!(b.nw&&busy(b))&&i!==moving);if(!cs.length)return;const ro=[];for(const k in U)for(let i=0;i<(S.army[k]||0);i++)ro.push(k);if(!ro.length)return;
   ro.sort((a,b)=>U[b].house-U[a].house);const used=cs.map(()=>0),lists=cs.map(()=>[]);let ci=0;
