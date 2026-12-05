@@ -9,6 +9,7 @@ const config: CapacitorConfig = {
   plugins: {
     SplashScreen: { launchShowDuration: 1200, backgroundColor: '#2b1a10', showSpinner: false },
     FirebaseAuthentication: { skipNativeAuth: true, providers: ['google.com'] },
+    LocalNotifications: { smallIcon: 'ic_stat_stonehold', iconColor: '#f2b632' },
   },
 };
 
