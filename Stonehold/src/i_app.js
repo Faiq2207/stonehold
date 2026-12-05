@@ -44,6 +44,22 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 if(S&&!S.g13){S.g13=1;const c=cap();S.gold=Math.min(c,S.gold+700);S.grain=Math.min(c,S.grain+700);S.gems=(S.gems||0)+250;S.giftNote=1;save()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=enter]');if(b&&S.giftNote){delete S.giftNote;save();setTimeout(()=>{toast('Gift for testers: +700 gold, +700 potion, +250 gems!');sfx&&sfx('win')},900)}});
 
+/* v14: reminders when builds, troops, research and hero upgrades finish (Android app, scheduled on the phone, no server) */
+if(S.set&&S.set.ntf==null)S.set.ntf=1;
+const NTFN=12,ntfIds=()=>Array.from({length:NTFN},(_,i)=>({id:i+1}));
+async function ntfSchedule(){const LN=plug('LocalNotifications');if(!isNative()||!LN||!S.set.ntf)return;try{const p=await LN.checkPermissions();if(p.display!=='granted')return;const n=NOW(),L=[],add=(t,title,body)=>{if(t>n+30000)L.push({title,body,schedule:{at:new Date(t),allowWhileIdle:true}})};
+  for(const b of S.bs)if(b.bt)add(b.bt,b.nw?DEF[b.t].n+' is built!':DEF[b.t].n+' reached level '+(b.lvl+1)+'!','Your builder is free again. Come back and build something new.');
+  if(S.q.length)add(n+qRem()*1000,'Your army is ready!','Your troops are trained and waiting for battle.');
+  if(S.rs)add(S.rs.end,nmOf(S.rs.k)+' research is done!','Your lab is free. Start the next upgrade.');
+  for(const k in S.hup)add(S.hup[k].end,HS[k].n+' is stronger!','The hero upgrade is finished.');
+  if(S.landJob)add(S.landJob.end,'New land is cleared!','You have more room to build.');
+  L.sort((a,b)=>a.schedule.at-b.schedule.at);const seen=new Set(),out=[];for(const x of L){const m=Math.round(x.schedule.at/60000);if(seen.has(m))continue;seen.add(m);out.push(x)}out.splice(NTFN);out.forEach((x,i)=>{x.id=i+1;x.smallIcon='ic_stat_stonehold';x.iconColor='#f2b632'});
+  await LN.cancel({notifications:ntfIds()}).catch(()=>{});if(out.length)await LN.schedule({notifications:out})}catch(e){}}
+async function ntfClear(){const LN=plug('LocalNotifications');if(!isNative()||!LN)return;try{await LN.cancel({notifications:ntfIds()})}catch(e){}}
+async function ntfAsk(){const LN=plug('LocalNotifications');if(!isNative()||!LN||S.ntfAsked)return;S.ntfAsked=1;save();try{const p=await LN.checkPermissions();if(p.display!=='granted')await LN.requestPermissions()}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=enter]');if(b)setTimeout(ntfAsk,4000)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')ntfSchedule();else ntfClear()});
+
 /* feedback straight to the developer's email */
 const FEEDBACK='faiqahmad2207@gmail.com';
 function feedbackHTML(){return`<div class="lbl">Feedback<small>Found a bug or have an idea?</small></div><div class="btns"><button class="tile" data-fb="1">✉ Send feedback</button></div><p style="color:var(--mute);margin:4px 0 10px">Version ${esc(APPV.name)}${APPV.code?' ('+APPV.code+')':''}</p>`}
@@ -54,5 +70,5 @@ function sendFeedback(){const body=`\n\n---\nVersion: ${APPV.name} (${APPV.code}
 (async()=>{const App=plug('App');if(!isNative()||!App)return;
   try{const i=await App.getInfo();APPV.name=i.version||APPV.name;APPV.code=+i.build||0}catch(e){}
   try{App.addListener('backButton',onBack)}catch(e){}
-  try{App.addListener('appStateChange',s=>{if(s&&s.isActive)setTimeout(()=>checkUpdate(),1500)})}catch(e){}
+  try{App.addListener('appStateChange',s=>{if(s&&s.isActive){setTimeout(()=>checkUpdate(),1500);ntfClear()}else ntfSchedule()})}catch(e){}
   setTimeout(()=>checkUpdate(true),4000)})();
