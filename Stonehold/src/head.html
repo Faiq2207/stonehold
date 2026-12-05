@@ -225,6 +225,9 @@ button:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
 .hud.sheet #tip,.hud.inraid #tip{display:none}
 .hud #toast{position:fixed;top:calc(env(safe-area-inset-top) + 96px);z-index:70}
 .hud #modal.splash{position:fixed;inset:0;border-radius:0;z-index:50}
+.hb.pulse::after{content:'';position:absolute;bottom:100%;left:50%;margin:0 0 10px -14px;border:14px solid transparent;border-bottom:0;border-top:20px solid #ffd55a;filter:drop-shadow(0 2px 0 #2b1a10) drop-shadow(0 -1px 0 #2b1a10);animation:arw .6s ease-in-out infinite alternate}
+@keyframes arw{to{transform:translateY(-10px)}}
+.hud.selb #panel .btns .tile{flex-direction:row;align-items:center;justify-content:center;gap:6px;min-width:0;padding:6px 14px}.tile .bi{width:30px;height:30px;margin:0}
 .hud .sp{border-radius:0;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 </style>
 </head>
