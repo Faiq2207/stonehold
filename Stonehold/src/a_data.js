@@ -39,7 +39,7 @@ const MAXK=7;
 const LIM={hall:[1,1,1,1,1,1,1],hut:[2,3,4,5,5,6,6],mine:[2,3,4,5,6,6,7],farm:[2,3,4,5,6,6,7],vault:[1,2,2,3,3,4,4],camp:[1,1,1,2,2,2,2],acamp:[1,1,2,2,3,3,4],altar:[1,1,1,1,1,1,1],lab:[1,1,1,1,1,1,1],spf:[1,1,1,1,1,1,1],bolt:[1,2,3,4,5,5,6],cannon:[1,2,3,3,4,5,5],mortar:[0,1,2,2,3,3,4],airdef:[0,1,1,2,2,3,3],wall:[20,40,60,80,100,125,150],bomb:[2,4,6,7,8,9,10],spring:[0,2,3,4,4,5,5]};
 /* highest level each building can reach at each Keep level, like Clash of Clans */
 const MAXB={hut:[1,1,1,1,1,1,1],altar:[1,1,1,1,1,1,1],spring:[1,1,1,1,1,1,1],mine:[2,4,6,8,10,11,12],farm:[2,4,6,8,10,11,12],vault:[1,3,5,7,8,9,10],camp:[2,3,4,5,6,7,8],acamp:[1,2,3,4,5,6,7],lab:[1,2,3,4,5,6,7],spf:[1,2,3,4,5,5,5],bolt:[2,3,4,6,7,8,9],cannon:[2,3,4,5,7,8,9],mortar:[0,1,2,3,4,5,6],airdef:[0,1,2,3,4,5,6],wall:[2,3,4,5,6,7,8],bomb:[1,2,3,3,4,5,6]};
-const HALLC=[1000,2500,6000,12000,25000,50000],HALLT=[60,180,600,1800,3600,7200],HALLCAP=[1000,2500,5000,10000,20000,35000,50000];
+const HALLC=[1000,2500,6000,12000,25000,50000],HALLT=[60,180,600,1800,3600,7200],HALLCAP=[1500,2500,5000,10000,20000,35000,50000];
 const VCAP=[1500,3000,5000,8000,12000,17000,23000,30000,38000,47000],ACAP=[20,30,35,40,45,50,55];
 const HMAX=[5,10,15,20,25,30,35],TMAX=8,SMAX=6;
 const absMax=t=>t=='hall'?MAXK:MAXB[t]?MAXB[t][MAXK-1]:1;
@@ -98,7 +98,7 @@ const mul32=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math
 const rng=mul32(98765);
 const fmt=s=>{s=Math.max(0,Math.ceil(s));if(s<60)return s+'s';const m=Math.floor(s/60);return m<60?m+'m '+String(s%60).padStart(2,'0')+'s':Math.floor(m/60)+'h '+(m%60)+'m'};
 /* ---------- state ---------- */
-const fresh=()=>({v:5,g:G,land:{},lv:{},rs:null,hup:{},gold:700,grain:700,gems:250,tro:0,army:{},spells:{},q:[],qs:0,bs:[{t:'hall',x:10,y:10,lvl:1},{t:'mine',x:6,y:7,lvl:1,st:60},{t:'farm',x:16,y:7,lvl:1,st:20},{t:'camp',x:6,y:15,lvl:1},{t:'cannon',x:16,y:15,lvl:1},{t:'hut',x:11,y:5,lvl:1},{t:'hut',x:11,y:17,lvl:1},{t:'bomb',x:14,y:12,lvl:1},{t:'acamp',x:6,y:18,lvl:1},{t:'spf',x:17,y:18,lvl:1}],camp:[],log:[],tut:0,set:{snd:1,mus:1,dn:1,wx:1},last:NOW()});
+const fresh=()=>({v:5,g:G,land:{},lv:{},rs:null,hup:{},g13:1,gold:1400,grain:1400,gems:500,tro:0,army:{},spells:{},q:[],qs:0,bs:[{t:'hall',x:10,y:10,lvl:1},{t:'mine',x:6,y:7,lvl:1,st:60},{t:'farm',x:16,y:7,lvl:1,st:20},{t:'camp',x:6,y:15,lvl:1},{t:'cannon',x:16,y:15,lvl:1},{t:'hut',x:11,y:5,lvl:1},{t:'hut',x:11,y:17,lvl:1},{t:'bomb',x:14,y:12,lvl:1},{t:'acamp',x:6,y:18,lvl:1},{t:'spf',x:17,y:18,lvl:1}],camp:[],log:[],tut:0,set:{snd:1,mus:1,dn:1,wx:1},last:NOW()});
 /* land: the middle 18x18 is open, the outer ring is 12 forest patches you clear */
 const LAND=(()=>{const a=OFS,b=G-OFS,h=(a+b)/2,L=[];const add=(n,x0,y0,x1,y1,k)=>L.push({n,x0,y0,x1,y1,k});
   add('North-west woods',a,0,h,a,2);add('North-east woods',h,0,b,a,2);add('East thicket',b,a,G,h,3);add('South-east thicket',b,h,G,b,3);
