@@ -13,7 +13,7 @@ document.addEventListener('visibilitychange',()=>{try{if(typeof AC=='undefined'|
 
 /* bigger battle view on phones: the title row hides and the board takes the free height */
 let lastMode='';
-function modeWatch(){if(mode===lastMode)return;lastMode=mode;const r=mode!='home';document.documentElement.classList.toggle('inraid',r);
+function modeWatch(){if(mode===lastMode)return;lastMode=mode;const r=mode!='home';if(r)sheet=0;document.documentElement.classList.toggle('inraid',r);
   const SB=plug('StatusBar');if(isNative()&&SB){try{r?SB.hide():SB.show()}catch(e){}}setTimeout(resize,30)}
 setInterval(modeWatch,250);
 
@@ -24,7 +24,7 @@ function onBack(){const m=$('#modal');
   if(typeof moving!='undefined'&&moving>=0){moving=-1;panel();return}
   if(typeof place!='undefined'&&place){place=null;panel();return}
   if(sel>=0){sel=-1;panel();return}
-  if(tab!='build'){tab='build';panel();return}
+  if(sheet){sheet=0;panel();return}
   goBg()}
 function goBg(){const App=plug('App');if(App&&App.minimizeApp)App.minimizeApp().catch(()=>{})}
 function act(a){const b=document.createElement('button');b.dataset.act=a;b.hidden=true;document.body.appendChild(b);b.click();b.remove()}
@@ -39,6 +39,10 @@ async function checkUpdate(force){const AU=plug('AppUpdate');if(!isNative()||!AU
 async function doUpdate(){const AU=plug('AppUpdate');$('#modal').hidden=true;try{if(UPD.imm){await AU.performImmediateUpdate();return}}catch(e){}try{await AU.openAppStore()}catch(e){toast('Open Google Play to update')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=updnow],[data-act=updlater],[data-fb]');if(!b)return;e.stopPropagation();
   if(b.dataset.act=='updnow')doUpdate();else if(b.dataset.act=='updlater'){UPD.later=NOW();$('#modal').hidden=true}else if(b.dataset.fb!=null)sendFeedback()},true);
+
+/* v13: villages started before the bigger starting resources get the difference once */
+if(S&&!S.g13){S.g13=1;const c=cap();S.gold=Math.min(c,S.gold+700);S.grain=Math.min(c,S.grain+700);S.gems=(S.gems||0)+250;S.giftNote=1;save()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=enter]');if(b&&S.giftNote){delete S.giftNote;save();setTimeout(()=>{toast('Gift for testers: +700 gold, +700 potion, +250 gems!');sfx&&sfx('win')},900)}});
 
 /* feedback straight to the developer's email */
 const FEEDBACK='faiqahmad2207@gmail.com';
