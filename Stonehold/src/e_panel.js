@@ -5,13 +5,24 @@ function resHTML(){const c=cap(),ar=mode=='raid'&&A&&!A.ai?A.army:S.army,li=leag
   $('#res').innerHTML=bar(IG,S.gold,c,'linear-gradient(#ffe066,#e5a90f)')+bar(IW,S.grain,c,'linear-gradient(#d9a2ff,#8a3fc9)')+bar(IE,S.gems,0,'','sm')+bar(IH,freeB(),huts(),'linear-gradient(#ffb06a,#e07a2a)','sm')+bar(IA,used(ar),Math.max(1,housing()),'linear-gradient(#7fb2ff,#2f6fd6)','sm')+`<span class="chip" title="${LG[li][1]} league">${badge(li,30).replace('<svg','<svg class="ic"')}<span class="bar sm"><b>${S.tro}</b></span></span>`}
 const TUT=[
   ['Welcome, chief! Tap the gold bubble over your Gold mine to collect it.',()=>S.fcol,null],
-  ['Open Build and place a second Potion well.',()=>count('farm')>=2,'build'],
+  ['Tap Shop and place a second Potion well.',()=>count('farm')>=2,'build'],
   ['Builders take time. Tap the new well and finish it with gems, or wait a few seconds.',()=>count('farm')>=2&&!S.bs.some(b=>b.nw&&busy(b)),null],
-  ['Open Army and train 5 Stonefists.',()=>(S.army.knight+S.q.filter(q=>q.k=='knight').length)>=5,'army'],
-  ['Open Attack and raid Campaign stage 1.',()=>(S.camp[0]||0)>0,'attack']];
+  ['Tap Army and train 5 Stonefists.',()=>(S.army.knight+S.q.filter(q=>q.k=='knight').length)>=5,'army'],
+  ['Tap Attack and raid Campaign stage 1.',()=>(S.camp[0]||0)>0,'attack']];
 function tutHTML(){if(S.tut>=TUT.length)return'';return`<div class="note"><p>${TUT[S.tut][0]}</p><button data-act="skiptut">Skip tutorial</button></div>`}
 function incHTML(){if(!S.inc)return'';return`<div class="note war"><p>${S.inc.name} attacked your village while you were away!</p><button data-act="watch">Watch replay</button><button data-act="skipinc">See result</button></div>`}
 function tabsHTML(){const pt=S.tut<TUT.length?TUT[S.tut][2]:null,dot={more:achCount()+(dailyState().can?1:0),clan:typeof clanDot=='function'?clanDot():0};return`<div class="tabs">${[['build','Build'],['army','Army'],['lab','Lab'],['attack','Attack'],['clan','Clan'],['more','More']].map(([k,n])=>`<button data-tab="${k}" class="${tab==k?'on':''} ${pt==k&&tab!=k?'pulse':''}">${n}${dot[k]?`<i class="dot">${dot[k]}</i>`:''}</button>`).join('')}</div>`}
+let sheet=0;
+const HICO={atk:'<svg viewBox="0 0 32 32"><path d="M5 5l13 13M27 5L14 18" stroke="#2b1a10" stroke-width="5" stroke-linecap="round"/><path d="M5 5l13 13M27 5L14 18" stroke="#eef2f6" stroke-width="2.6" stroke-linecap="round"/><path d="M9 22l4 4M23 22l-4 4M8 27l3-3M24 27l-3-3" stroke="#2b1a10" stroke-width="3.4" stroke-linecap="round"/><path d="M9 22l4 4M23 22l-4 4" stroke="#c98f4a" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  shop:'<svg viewBox="0 0 32 32"><path d="M7 26l11-11" stroke="#2b1a10" stroke-width="5.5" stroke-linecap="round"/><path d="M7 26l11-11" stroke="#b9773a" stroke-width="2.8" stroke-linecap="round"/><path d="M14 9l6-4 7 7-4 6z" fill="#c9ced6" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  army:'<svg viewBox="0 0 32 32"><path d="M16 4c-6 0-10 4-10 10v6l4 3h12l4-3v-6c0-6-4-10-10-10z" fill="#c9ced6" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><path d="M11 15h10v4H11z" fill="#2b1a10"/><path d="M16 4v6" stroke="#e0483a" stroke-width="3" stroke-linecap="round"/><path d="M10 23l-2 5h16l-2-5" fill="#b9773a" stroke="#2b1a10" stroke-width="2.2" stroke-linejoin="round"/></svg>',
+  clan:'<svg viewBox="0 0 32 32"><path d="M8 4v25" stroke="#2b1a10" stroke-width="3.4" stroke-linecap="round"/><path d="M9 5h16l-4 6 4 6H9z" fill="#2f6fd6" stroke="#2b1a10" stroke-width="2.4" stroke-linejoin="round"/><circle cx="16" cy="11" r="2.6" fill="#ffd55a" stroke="#2b1a10" stroke-width="1.4"/></svg>',
+  gear:'<svg viewBox="0 0 32 32"><path d="M16 3l3 3.4 4.4-.9 1 4.4 4.1 1.9-1.9 4.1 1.9 4.1-4.1 1.9-1 4.4-4.4-.9L16 29l-3-3.4-4.4.9-1-4.4-4.1-1.9 1.9-4.1-1.9-4.1 4.1-1.9 1-4.4 4.4.9z" fill="#c9ced6" stroke="#2b1a10" stroke-width="2.2" stroke-linejoin="round"/><circle cx="16" cy="16" r="4.6" fill="#fffaf0" stroke="#2b1a10" stroke-width="2.2"/></svg>'};
+function hudHTML(){const h=$('#hud');if(!h)return;const pt=S.tut<TUT.length?TUT[S.tut][2]:null,dm=achCount()+(dailyState().can?1:0),dc=typeof clanDot=='function'?clanDot():0,
+  b=(k,cls,ic,n,d)=>`<button class="hb ${cls} ${pt==k?'pulse':''}" data-hud="${k}" aria-label="${n||'Settings'}">${HICO[ic]}${n||''}${d?`<i class="dot">${d}</i>`:''}</button>`;
+  h.innerHTML=b('attack','atk','atk','Attack')+b('clan','clan sm','clan','Clan',dc)+b('build','shop','shop','Shop')+b('army','army sm','army','Army')+b('more','gear','gear','',dm)}
+const SHT={build:'Shop',army:'Army',lab:'Laboratory',attack:'Attack',clan:'Clan',more:'Settings'};
+function sheetHead(){return`<div class="shh"><b>${SHT[tab]||''}</b><button class="shx" data-act="shut" aria-label="Close">✕</button></div>`}
 function costH(c){return`${RI[c[0]]}${c[1]}`}
 function buildHTML(){const h=hallLvl(),grp=[['eco','Economy'],['army','Army'],['def','Defense'],['trap','Traps']];
   return`<div class="lbl">${place?'Tap the board to place it':'Build'}<small>${place?'Tap the card again to cancel':`${freeB()} of ${huts()} builders free`}</small></div>`+grp.map(([g,n])=>`<div class="lbl"><span style="font-size:16px">${n}</span></div><div class="row">${Object.keys(DEF).filter(t=>DEF[t].cat==g).map(t=>{const d=DEF[t],l=lim(t),n=count(t);
@@ -69,7 +80,7 @@ function attackHTML(){const done=S.camp.filter(Boolean).length;
 const ago=t=>{const m=Math.round((NOW()-t)/60000);return m<1?'just now':m<60?m+' min ago':Math.round(m/60)+' h ago'};
 function moreHTML(){const li=league(S.tro),tg=(k,n,d)=>`<div class="tg"><span><b>${n}</b><br><small style="color:var(--mute)">${d}</small></span><button data-set="${k}" class="${S.set[k]?'on':''}">${S.set[k]?'On':'Off'}</button></div>`;
   return`${typeof accountHTML=='function'?accountHTML():''}${typeof adBtn=='function'&&AD.ok?`<div class="lbl">Free gems<small>Watch a short ad</small></div><div class="btns">${adBtn('gems','Watch for '+ADS.gems+' gems')}</div>`:''}${typeof AD!='undefined'&&AD.priv?`<div class="btns"><button class="tile" data-adw="privacy">Privacy choices for ads</button></div>`:''}${typeof feedbackHTML=='function'?feedbackHTML():''}<div class="lbl">Your chief<small>Shown to other players online</small></div><div class="chatf"><input id="nmin" maxlength="20" value="${esc(S.name)}" autocomplete="off" aria-label="Chief name"><button data-act="rename">Save</button></div>${dailyHTML()}${achHTML()}${repHTML()}<div class="lbl">League<small>${S.tro} trophies</small></div><div class="lg">${LG.map((l,i)=>`<span class="${i==li?'on':''}">${badge(i)}${l[1]} · ${l[0]}</span>`).join('')}</div>
-  <div class="lbl">Settings</div>${tg('fast','Fast replays','Replays play at double speed')}${tg('snd','Sound effects','Clinks, booms and builders')}${tg('mus','Music','A tune for home and a faster one for battle')}${tg('dn','Day and night','A full day passes every 5 minutes')}${tg('wx','Weather','Rain showers and falling leaves')}
+  <div class="lbl">Settings</div>${tg('fast','Fast replays','Replays play at double speed')}${tg('snd','Sound effects','Clinks, booms and builders')}${tg('mus','Music','A tune for home and a faster one for battle')}${tg('dn','Day and night','A full day passes every 5 minutes')}${tg('wx','Weather','Rain showers and falling leaves')}${!isNative()&&(document.fullscreenEnabled||document.webkitFullscreenEnabled)?'<button class="big sm" data-act="fs">Full screen on or off</button>':''}
   ${NET.dkState=='available'||NET.dkState=='installed'?`<button class="big sm" data-act="install">${NET.dkState=='installed'?'Open the desktop app':'Install as a desktop app'}</button>`:''}
   <button class="big sm red" data-act="reset" id="rst">Start a new village</button>`}
 function selHTML(b){if(DEF[b.t].obs)return obsHTML(b);const d=DEF[b.t],ml=maxLvl(b),uc=upCost(b),ut=upTime(b),bz=busy(b),top=topLvl(b);
@@ -84,7 +95,7 @@ function selHTML(b){if(DEF[b.t].obs)return obsHTML(b);const d=DEF[b.t],ml=maxLvl
   if(b.t=='spf'&&!bz)btns.push(`<button class="tile" data-tab="army" data-act="close">Brew spells</button>`);
   if(b.t=='altar')btns.push(`<button class="tile" data-tab="lab" data-act="close">Upgrade heroes</button>`);
   btns.push(`<button class="tile" data-act="move">Move</button>`,`<button class="tile" data-act="close">Done</button>`);
-  return`<div class="sel"><img src="${TH[b.t+tier(b.t,b.lvl)]}" alt=""><div style="flex:1 1 220px"><h3>${d.n}<span class="lv">Level ${b.lvl} of ${top}</span></h3><p>${info(b)}</p></div></div>${st}<div class="btns">${btns.join('')}</div>${b.t=='acamp'?campHTML():''}`}
+  return`<div class="sel"><img src="${TH[b.t+tier(b.t,b.lvl)]}" alt=""><div style="flex:1 1 220px"><h3>${d.n}<span class="lv">Level ${b.lvl} of ${top}</span></h3><p>${info(b)}</p></div></div>${st}<div class="btns">${btns.join('')}</div>`}
 function campHTML(){const hs=housing(),u=used(S.army),ks=Object.keys(U).filter(k=>S.army[k]>0);
   return`<div class="lbl">Troops waiting in your army camps<small>${u} of ${hs} space</small></div><div class="prog"><i style="width:${Math.min(100,u/Math.max(1,hs)*100)}%"></i></div>${ks.length?`<div class="row">${ks.map(k=>`<div class="tile"><span class="cnt">${S.army[k]}</span>${lvB(k)}<img src="${THU[k]}" alt=""><b>${U[k].n}</b><small>${U[k].house} space each</small></div>`).join('')}</div>`:'<p style="color:var(--mute)">The camp is empty. Train troops in the Army tab and they will wait here.</p>'}`}
 const barUnl=l=>Object.values(U).filter(t=>t.cl==l).map(t=>t.n);
@@ -124,9 +135,13 @@ function raidPanel(){if(A.playback){const lbl=A.rep?'Replay: '+esc(A.rep.name||'
   $P.innerHTML=`<div class="stat" id="rs"></div><div class="lbl">${A.kind=='camp'?'Stage '+(A.o.i+1)+': '+STG[A.o.i]:A.kind=='rev'?'Revenge on '+esc(A.o.name):A.kind=='online'?'Raid on '+esc(A.o.name):'Raid'}<small>Tap the grass to drop troops, hold to drop many, drag to look around</small></div>
     <div class="row">${items.join('')||'<small>Everything is deployed.</small>'}</div><button class="big red" data-act="end" ${A.over?'disabled':''}>End battle</button>`;rstat()}
 function rstat(){const e=$('#rs');if(!e||!A)return;const s=Math.max(0,Math.ceil(A.time));e.innerHTML=`<span>${ICLK} ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span><span>${pct()}% destroyed</span><span style="color:#e0a020;font-size:18px">${'★'.repeat(stars())}${'☆'.repeat(3-stars())}</span>${A.ai?'':`<span>${IG} ${A.loot.gold}</span><span>${IW} ${A.loot.grain}</span>`}`}
-function panel(){resHTML();if(mode=='raid')return raidPanel();
-  let h=tutHTML()+incHTML();if(moving>=0)h+=`<div class="note"><p>Tap where you want the ${DEF[S.bs[moving].t].n} to go.</p><button data-act="cmove">Cancel</button></div>`;
-  else if(sel>=0&&S.bs[sel])h+=selHTML(S.bs[sel]);else h+=tabsHTML()+{build:buildHTML,army:armyHTML,lab:labHTML,attack:attackHTML,clan:clanHTML,more:moreHTML}[tab]();
+function panel(){resHTML();hudHTML();const R=document.documentElement;if(mode=='raid'){R.classList.remove('sheet','selb');return raidPanel()}
+  const tp=$('#tip');if(tp)tp.innerHTML=tutHTML()+incHTML();let h='',k='';
+  if(moving>=0){h=`<div class="note"><p>Tap where you want the ${DEF[S.bs[moving].t].n} to go.</p><button data-act="cmove">Cancel</button></div>`;k='selb'}
+  else if(place){h=`<div class="note"><p>Tap the board to place the ${DEF[place].n}.</p><button data-act="cplace">Done</button></div>`;k='selb'}
+  else if(sel>=0&&S.bs[sel]){h=selHTML(S.bs[sel]);k='selb'}
+  else if(sheet){h=sheetHead()+{build:buildHTML,army:armyHTML,lab:labHTML,attack:attackHTML,clan:clanHTML,more:moreHTML}[tab]();k='sheet'}
+  R.classList.toggle('sheet',k=='sheet');R.classList.toggle('selb',k=='selb');
   const ci=$('#chatin'),cv0=ci&&ci.value,cf=ci&&document.activeElement===ci,cn=$('#clanname'),cnv=cn&&cn.value;const ni=$('#nmin'),nf=ni&&document.activeElement===ni,nv=ni&&ni.value;
   $P.innerHTML=h;const cb=$('#chatbox');if(cb)cb.scrollTop=cb.scrollHeight;if(cv0&&$('#chatin'))$('#chatin').value=cv0;if(cf&&$('#chatin'))$('#chatin').focus();if(cnv&&$('#clanname'))$('#clanname').value=cnv;if(nf&&$('#nmin')){$('#nmin').value=nv;$('#nmin').focus()}}
 function qRem(){let t=0;S.q.forEach((q,i)=>{const d=(q.sp?SP:U)[q.k].tt;t+=i==0?Math.max(0,d-(NOW()-S.qs)/1000):d});return t}
@@ -150,8 +165,9 @@ const mkInc=()=>({name:NAMES[rnd(NAMES.length)],seed:rnd(1e9),L:Math.max(1,Math.
 /* ---------- buttons ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;au();const ds=t.dataset;if(t.closest('#panel')||t.closest('.zm')||t.closest('#modal'))sfx('click');
   if(ds.zoom){zoomAt(ds.zoom>0?1.25:.8,W/2,H/2);return}
-  if(ds.tab){tab=ds.tab;sel=-1;place=null;panel();if(!ds.act)return}
-  if(ds.place){place=place==ds.place?null:ds.place;sel=-1;panel();return}
+  if(ds.hud){tab=ds.hud;sheet=1;sel=-1;place=null;moving=-1;sfx('click');panel();return}
+  if(ds.tab){tab=ds.tab;sheet=1;sel=-1;place=null;panel();if(!ds.act)return}
+  if(ds.place){place=place==ds.place?null:ds.place;sel=-1;if(place)sheet=0;panel();return}
   if(ds.spd){if(A){A.spd=+ds.spd;panel()}return}
   if(ds.ach){claimAch(ds.ach);panel();return}
   if(ds.rep){const r=S.reps[+ds.rep];if(r){$('#modal').hidden=true;makeRaid('replay',{rep:r});if(S.set.fast)A.spd=2;panel()}return}
@@ -179,8 +195,10 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
   case'end':endRaid();break;
   case'ability':ability(ds.hero);break;
   case'rfin':{if(!S.rs)break;const g=gemCost((S.rs.end-NOW())/1000);if(pay('gems',g)){S.rs.end=NOW()-1;timers()}break}
-  case'home':$('#modal').hidden=true;mode='home';A=null;fxp=[];flashes=[];if(S.tut>=TUT.length&&tab!='attack')tab='attack';panel();break;
+  case'home':$('#modal').hidden=true;mode='home';A=null;sheet=0;fxp=[];flashes=[];if(S.tut>=TUT.length&&tab!='attack')tab='attack';panel();break;
   case'close':sel=-1;panel();break;
+  case'shut':sheet=0;panel();break;
+  case'cplace':place=null;panel();break;
   case'col':collect(S.bs[sel]);panel();break;
   case'enter':$('#modal').hidden=true;$('#modal').classList.remove('splash');$('#modal').style.backgroundImage='';setTimeout(popDaily,400);break;
   case'move':if(sel>=0&&DEF[S.bs[sel].t].obs)break;moving=sel;sel=-1;panel();break;
